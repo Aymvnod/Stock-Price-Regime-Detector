@@ -96,9 +96,9 @@ st.markdown("""
 
 # Colour palette — dark-mode friendly, finance dashboard feel
 REGIME_COLORS = {
-    "Trending 📈":        "#00c896",   # emerald green
-    "Mean-Reverting 🔄":  "#4a90e2",   # steel blue
-    "High-Volatility ⚡": "#e05252",   # soft red
+    "Trending ":        "#00c896",   # emerald green
+    "Mean-Reverting ":  "#4a90e2",   # steel blue
+    "High-Volatility ": "#e05252",   # soft red
     "Regime 4":           "#f5a623",   # amber
     "Regime 5":           "#9b59b6",   # violet
 }
@@ -212,8 +212,8 @@ def label_regimes(features: pd.DataFrame, raw_labels: np.ndarray, n_regimes: int
 
     Heuristic:
       1. Cluster with the highest mean rolling_vol  → "High-Volatility ⚡"
-      2. Of the remainder, highest (rolling_return + ma_signal) → "Trending 📈"
-      3. Remaining cluster(s) → "Mean-Reverting 🔄" (then Regime 4, 5 …)
+      2. Of the remainder, highest (rolling_return + ma_signal) → "Trending "
+      3. Remaining cluster(s) → "Mean-Reverting " (then Regime 4, 5 …)
 
     This matches intuition: volatile markets have high vol, trending markets have
     positive momentum + positive MA signal, and quiet range-bound markets have neither.
@@ -237,11 +237,11 @@ def label_regimes(features: pd.DataFrame, raw_labels: np.ndarray, n_regimes: int
     if remaining:
         score         = cluster_df.loc[remaining, "rolling_return"] + cluster_df.loc[remaining, "ma_signal"]
         trend_id      = score.idxmax()
-        label_map[trend_id] = "Trending 📈"
+        label_map[trend_id] = "Trending "
         assigned.add(trend_id)
 
     # Step 3 — everything else
-    extra = ["Mean-Reverting 🔄", "Regime 4", "Regime 5"]
+    extra = ["Mean-Reverting ", "Regime 4", "Regime 5"]
     idx   = 0
     for c in range(n_regimes):
         if c not in assigned:
@@ -312,8 +312,8 @@ def compute_performance_metrics(returns: pd.Series, label: str) -> dict:
 # Position sizes per regime — the core of the adaptive rule
 POSITION_MAP = {
     "Trending 📈":        1.00,   # fully long, ride the trend
-    "Mean-Reverting 🔄":  0.50,   # half exposure, range-bound market
-    "High-Volatility ⚡": 0.10,   # near-cash, protect capital
+    "Mean-Reverting ":  0.50,   # half exposure, range-bound market
+    "High-Volatility ": 0.10,   # near-cash, protect capital
     "Regime 4":           0.50,
     "Regime 5":           0.50,
 }
@@ -614,7 +614,7 @@ with st.sidebar:
         help="Used for moving-average signal and drawdown calculation.",
     )
 
-    run_btn = st.button("🚀  Detect Regimes", use_container_width=True, type="primary")
+    run_btn = st.button("  Detect Regimes", use_container_width=True, type="primary")
 
     st.markdown("---")
     st.markdown("""
@@ -635,7 +635,7 @@ with st.sidebar:
 # Main area
 # ─────────────────────────────────────────────────────────────────────────────
 
-st.markdown("# 📈 Market Regime Detector")
+st.markdown("#  Market Regime Detector")
 st.markdown(
     "Detect hidden market regimes using unsupervised machine learning. "
     "Understand when markets are **trending**, **mean-reverting**, or in **high-volatility stress** — "
@@ -720,7 +720,7 @@ df_aligned  = df_raw.loc[features.index]
 # Section 1 — Data overview
 # ─────────────────────────────────────────────────────────────────────────────
 
-st.markdown('<div class="section-header">📋 Data Overview</div>', unsafe_allow_html=True)
+st.markdown('<div class="section-header"> Data Overview</div>', unsafe_allow_html=True)
 
 close_series = df_aligned["Close"].squeeze()
 total_return = (close_series.iloc[-1] / close_series.iloc[0] - 1) * 100
@@ -748,7 +748,7 @@ st.markdown("---")
 # Section 2 — Price chart with regime overlay
 # ─────────────────────────────────────────────────────────────────────────────
 
-st.markdown('<div class="section-header">📊 Price Chart with Regime Overlay</div>', unsafe_allow_html=True)
+st.markdown('<div class="section-header"> Price Chart with Regime Overlay</div>', unsafe_allow_html=True)
 st.plotly_chart(
     chart_price_regimes(df_aligned, regime_col, ticker),
     use_container_width=True,
@@ -761,7 +761,7 @@ st.markdown("---")
 # Section 3 — Timeline + donut
 # ─────────────────────────────────────────────────────────────────────────────
 
-st.markdown('<div class="section-header">🗓️ Regime Timeline & Distribution</div>', unsafe_allow_html=True)
+st.markdown('<div class="section-header"> Regime Timeline & Distribution</div>', unsafe_allow_html=True)
 
 col_left, col_right = st.columns([3, 1])
 with col_left:
@@ -776,7 +776,7 @@ st.markdown("---")
 # Section 4 — Rolling volatility
 # ─────────────────────────────────────────────────────────────────────────────
 
-st.markdown('<div class="section-header">📉 Rolling Volatility</div>', unsafe_allow_html=True)
+st.markdown('<div class="section-header"> Rolling Volatility</div>', unsafe_allow_html=True)
 st.plotly_chart(chart_rolling_volatility(features, regime_col), use_container_width=True)
 st.markdown("---")
 
@@ -797,7 +797,7 @@ st.markdown("---")
 # Section 6 — Feature distributions (collapsible)
 # ─────────────────────────────────────────────────────────────────────────────
 
-with st.expander("🔬  Feature Distributions by Regime — Model Validation", expanded=False):
+with st.expander("  Feature Distributions by Regime — Model Validation", expanded=False):
     st.markdown(
         "Well-separated box plots confirm the clustering found *distinct* regimes. "
         "Overlapping boxes mean the model may need more regimes or different window sizes."
@@ -821,9 +821,9 @@ The strategy adjusts its **position size** based on the *previous day's* detecte
 
 | Regime | Position | Rationale |
 |--------|:--------:|-----------|
-| Trending 📈 | **100%** long | Follow the trend with full exposure |
-| Mean-Reverting 🔄 | **50%** long | Range-bound market — reduce directional bet |
-| High-Volatility ⚡ | **10%** long | Risk-off; protect capital |
+| Trending  | **100%** long | Follow the trend with full exposure |
+| Mean-Reverting  | **50%** long | Range-bound market — reduce directional bet |
+| High-Volatility  | **10%** long | Risk-off; protect capital |
 """)
 
 strategy_df = build_adaptive_strategy(features, regime_col)
